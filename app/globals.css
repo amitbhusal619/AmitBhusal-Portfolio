@@ -1,26 +1,238 @@
-@import "tailwindcss";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/**
+ * app/globals.css
+ * Purpose: Design system definitions, CSS variables, and advanced CSS animation declarations.
+ */
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --bg-primary: #000000;
+    --bg-secondary: #080808;
+    --bg-card: #101010;
+    --bg-glass: rgba(255, 255, 255, 0.03);
+    --border-subtle: #1a1a1a;
+    --border-glow: rgba(255, 255, 255, 0.08);
+    --text-primary: #ffffff;
+    --text-secondary: #a0a0a0;
+    --text-muted: #444444;
+    --accent-white: #ffffff;
+    --glow-soft: rgba(255, 255, 255, 0.06);
+    --noise-opacity: 0.035;
+  }
+
+  /* Core resets */
+  body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    overflow-x: hidden;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    text-wrap: balance;
+  }
+
+  /* Custom Sleek Scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--bg-primary);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--border-subtle);
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--text-muted);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* 1. CSS @property (Houdini) for animating gradient angles */
+@property --gradient-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes spin-gradient {
+  0% {
+    --gradient-angle: 0deg;
+  }
+  100% {
+    --gradient-angle: 360deg;
+  }
+}
+
+/* 2. Scroll-driven animations (CSS native) */
+@keyframes reveal-scroll {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes line-scroll {
+  from {
+    height: 0%;
+  }
+  to {
+    height: 100%;
+  }
+}
+
+.scroll-trigger-reveal {
+  animation: reveal-scroll linear both;
+  animation-timeline: scroll();
+  animation-range: entry 0% entry 30%;
+}
+
+.scroll-trigger-line {
+  animation: line-scroll linear both;
+  animation-timeline: scroll();
+  animation-range: entry 0% exit 80%;
+}
+
+/* Fallback if scroll-driven animation isn't supported */
+@supports not (animation-timeline: scroll()) {
+  .scroll-trigger-reveal {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  .scroll-trigger-line {
+    height: 100%;
+  }
+}
+
+/* 3. CSS-only skill orbit animations */
+.orbit-container {
+  position: relative;
+  width: 300px;
+  height: 300px;
+  border: 1px dashed var(--border-subtle);
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.orbit-child {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 50%;
+  transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1), background-color 0.3s, border-color 0.3s;
+  animation: orbit-rotate 25s linear infinite;
+}
+
+.orbit-child:hover {
+  animation-play-state: paused;
+  background: var(--text-primary);
+  color: var(--bg-primary);
+  border-color: var(--text-primary);
+  scale: 1.25;
+  box-shadow: 0 0 15px rgba(255, 255, 255, 0.4);
+}
+
+@keyframes orbit-rotate {
+  from {
+    transform: rotate(var(--angle-offset)) translate(150px) rotate(calc(-1 * var(--angle-offset)));
+  }
+  to {
+    transform: rotate(calc(var(--angle-offset) + 360deg)) translate(150px) rotate(calc(-1 * (var(--angle-offset) + 360deg)));
+  }
+}
+
+/* 4. CSS-only marquee animation */
+.marquee-content {
+  display: flex;
+  gap: 2rem;
+  width: max-content;
+  animation: marquee-scroll 20s linear infinite;
+}
+
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.text-stroke-outlined {
+  -webkit-text-stroke: 1px #2a2a2a;
+  color: transparent;
+}
+
+/* 5. Custom cursor blend effect */
+.cursor-glow-element {
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+/* 6. Conic border and clip-path transitions for hero profile */
+.profile-border-rotating {
+  background: conic-gradient(
+    from var(--gradient-angle),
+    var(--accent-white) 0%,
+    transparent 30%,
+    transparent 70%,
+    var(--accent-white) 100%
+  );
+  animation: spin-gradient 4s linear infinite;
+}
+
+.profile-clip-frame {
+  clip-path: polygon(0% 0%, 100% 0%, 100% 85%, 85% 100%, 0% 100%);
+  transition: clip-path 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.profile-clip-frame:hover {
+  clip-path: polygon(0% 15%, 85% 0%, 100% 0%, 100% 100%, 15% 100%);
+}
+
+/* Floating labels for contact form */
+.form-group {
+  position: relative;
+}
+
+.form-group label {
+  position: absolute;
+  left: 0;
+  top: 1rem;
+  color: var(--text-muted);
+  font-family: var(--font-jetbrains-mono);
+  font-size: 14px;
+  pointer-events: none;
+  transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1), color 0.3s;
+}
+
+.form-group:focus-within label,
+.form-group.has-value label {
+  transform: translateY(-24px) scale(0.85);
+  color: var(--text-primary);
+}
+
+/* CSS-Only checkmark toggle state using :has() */
+.copy-button-container:has(:active) .checkmark-icon {
+  opacity: 1;
+  transform: scale(1);
+}
+.copy-button-container:has(:active) .copy-icon {
+  opacity: 0;
+  transform: scale(0.8);
 }
